@@ -1,23 +1,34 @@
-import bookmarkIcon from "../../images/bookmark.png";
-import "./NewsCard.css";
+import { useContext } from 'react';
+import { AppContext } from '../../contexts/AppContext.js';
+
+import bookmarkIcon from '../../images/bookmark.png';
+import bookmarkIconActive from '../../images/bmrkFilled.png';
+import './NewsCard.css';
 
 export default function NewsCard(props) {
-  const { urlToImage, title, description, publishedAt, source } = props.card;
-  const date = new Date(publishedAt).toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
+  const { urlToImage, title, description, publishedAt, source, isSaved } =
+    props.card;
+  const date = new Date(publishedAt).toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   });
+  const { handleSaveCard, handleDeleteCard } = useContext(AppContext);
   return (
     <article className="card">
       <button
         className="card__save-button"
         type="button"
         aria-label="Guardar Noticia"
+        onClick={
+          isSaved
+            ? () => handleDeleteCard(props.card)
+            : () => handleSaveCard(props.card)
+        }
       >
         <img
           className="card__save-icon"
-          src={bookmarkIcon}
+          src={isSaved ? bookmarkIconActive : bookmarkIcon}
           alt="Guardar noticia"
         />
       </button>

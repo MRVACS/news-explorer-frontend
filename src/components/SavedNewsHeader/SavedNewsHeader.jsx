@@ -1,10 +1,10 @@
-import { useContext } from "react";
-import { AppContext } from "../../contexts/AppContext.js";
+import { useContext } from 'react';
+import { AppContext } from '../../contexts/AppContext.js';
 
 export default function SavedNewsHeader(/* props */) {
-  const { savedCards } = useContext(AppContext);
-  const name = " Luisa";
-  const palabras = "apple";
+  const { savedCards, currentUser } = useContext(AppContext);
+  const name = currentUser?.name || 'Usuario';
+  const palabras = 'apple';
   return (
     <div className="saved-news__header">
       <p className="saved-news__header-text">Artículos guardados</p>

@@ -1,14 +1,19 @@
-import { useContext } from "react";
-import { NavLink } from "react-router-dom";
-import { AppContext } from "../../contexts/AppContext.js";
-import "./Navigation.css";
-import logoutIcon from "../../images/logout.png";
-import LoginForm from "../PopupWithForm/LoginForm/LoginForm";
+import { useContext } from 'react';
+import { NavLink } from 'react-router-dom';
+import { AppContext } from '../../contexts/AppContext.js';
+import './Navigation.css';
+import logoutIcon from '../../images/logout.png';
+import LoginForm from '../PopupWithForm/LoginForm/LoginForm';
 
 export default function Navigation() {
-  const { isLoggedIn, userData, handleOpenPopup } = useContext(AppContext);
+  const {
+    isLoggedIn,
+    handleOpenPopup,
+    handleLogout,
+    currentUser,
+  } = useContext(AppContext);
 
-  const loginPopup = { title: "Iniciar Sesión", children: <LoginForm /> };
+  const loginPopup = { title: 'Iniciar Sesión', children: <LoginForm /> };
   return (
     <div className="navigation">
       <ul className="navigation__nav">
@@ -27,10 +32,14 @@ export default function Navigation() {
         <li className="navigation__nav-item">
           <button
             className="navigation__button"
-            onClick={() => handleOpenPopup(loginPopup)}
+            onClick={
+              isLoggedIn
+                ? handleLogout
+                : () => handleOpenPopup(loginPopup)
+            }
           >
             <span className="navigation__button-text">
-              {isLoggedIn ? userData?.name : "Iniciar Sesión"}
+              {isLoggedIn ? currentUser?.name : 'Iniciar Sesión'}
             </span>
             <img className="navigation__icon" src={logoutIcon} alt="logout" />
           </button>
