@@ -1,12 +1,12 @@
-import About from "../About/About";
-import { useContext } from "react";
-import { AppContext } from "../../contexts/AppContext.js";
-import PopupWithForm from "../PopupWithForm/PopupWithForm";
-import PreLoader from "../PreLoader/PreLoader.jsx";
-import NewsCardList from "../NewsCardList/NewsCardList.jsx";
-import "./Main.css";
+import About from '../About/About';
+import { useContext } from 'react';
+import { AppContext } from '../../contexts/AppContext.js';
+import PopupWithForm from '../PopupWithForm/PopupWithForm';
+import PreLoader from '../PreLoader/PreLoader.jsx';
+import NewsCardList from '../NewsCardList/NewsCardList.jsx';
+import './Main.css';
 
-export default function Main(/* props */) {
+export default function Main() {
   const { search, cards, isLoading, popup, handleClosePopup, error } =
     useContext(AppContext);
   return (

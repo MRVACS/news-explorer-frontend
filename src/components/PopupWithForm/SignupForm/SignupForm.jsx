@@ -13,13 +13,17 @@ export default function SignupForm() {
     handleSignup(values);
   };
 
-  const [values, setValues] = useState({ email: '', password: '' });
+  const [values, setValues] = useState({
+    email: '',
+    password: '',
+    username: '',
+  });
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
     const { name, value, validationMessage } = e.target;
-    setValues({ ...values, [name]: value });
-    setErrors({ ...errors, [name]: validationMessage });
+    setValues((prevValues) => ({ ...prevValues, [name]: value }));
+    setErrors((prevErrors) => ({ ...prevErrors, [name]: validationMessage }));
   };
 
   return (

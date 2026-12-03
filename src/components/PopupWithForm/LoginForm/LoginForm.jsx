@@ -13,8 +13,8 @@ export default function LoginForm() {
 
   const handleChange = (e) => {
     const { name, value, validationMessage } = e.target;
-    setValues({ ...values, [name]: value });
-    setErrors({ ...errors, [name]: validationMessage });
+    setValues((prevValues) => ({ ...prevValues, [name]: value }));
+    setErrors((prevErrors) => ({ ...prevErrors, [name]: validationMessage }));
   };
   const handleSubmit = (e) => {
     e.preventDefault();

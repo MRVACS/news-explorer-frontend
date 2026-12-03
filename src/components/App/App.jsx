@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Main from '../Main/Main';
 import Header from '../Header/Header';
 import Footer from '../Footer/Footer';
@@ -11,8 +12,10 @@ import ProtectedRoute from '../ProtectedRoute/ProtectedRoute.jsx';
 import { setToken, getToken, removeToken } from '../../utils/Token.js';
 import * as auth from '../../utils/Auth.js';
 import mainApi from '../../utils/MainApi.js';
+import InfoTooltip from '../InfoTooltip/InfoTooltip.jsx';
 
 function App() {
+  const navigate = useNavigate();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [cards, setCards] = useState([]);
   const [savedCards, setSavedCards] = useState([]);
@@ -22,7 +25,7 @@ function App() {
   const [count, setCount] = useState(3);
   const [error, setError] = useState('');
   const [currentUser, setCurrentUser] = useState({});
-  const [userData, setUserData] = useState({ name: 'Elise' });
+  const [userData, setUserData] = useState({ name: '' });
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -43,7 +46,7 @@ function App() {
     mainApi
       .getArticles()
       .then((data) => {
-        setCards(data);
+        setSavedCards(data);
       })
       .catch((err) => {
         console.error('❌ Error cargando tarjetas:', err);
@@ -65,7 +68,7 @@ function App() {
     try {
       const articles = await newsApi.getNews(keyword);
 
-      setCards(articles);
+      setCards(articles.map((article) => ({ ...article, keyword })));
     } catch (error) {
       console.error('Error fetching news:', error);
       setCards([]);
@@ -77,12 +80,74 @@ function App() {
     }
   }
 
+  const handleSaveCard = (card) => {
+    mainApi
+      .saveArticle({
+        title: card.title,
+        url: card.url,
+        keyword: card.keyword,
+        date: card.publishedAt,
+        text: card.description,
+        source: card.source.name,
+        image: card.urlToImage,
+      })
+      .then((savedCard) => {
+        setSavedCards((prevCards) => [...prevCards, savedCard]);
+      })
+      .catch((err) => {
+        console.error('❌ Error guardando noticia:', err);
+      });
+  };
+
+  const handleDeleteCard = (card) => {
+    const cardLink = card.link ?? card.url;
+    const savedCard = savedCards.find(
+      (saved) => (saved.link ?? saved.url) === cardLink
+    );
+
+    if (!savedCard) {
+      console.error('❌ No se encontró la tarjeta guardada para eliminarla.');
+      return;
+    }
+
+    mainApi
+      .deleteArticle(savedCard._id)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Error eliminando noticia: ${response.status}`);
+        }
+
+        setSavedCards((prevCards) =>
+          prevCards.filter((saved) => saved._id !== savedCard._id)
+        );
+      })
+      .catch((err) => {
+        console.error('❌ Error eliminando noticia:', err);
+      });
+  };
+
   const handleSignup = ({ email, password, username }) => {
-    return auth.register(email, password, username); /* .catch((err) => {
--     if (err.status === 400) {
--       console.log('uno de los campos se rellenó de forma incorrecta');
--     }
--   }); */
+    auth
+      .register(email, password, username)
+      .then(() => {
+        setPopup({ children: <InfoTooltip /> });
+      })
+      .catch((err) => {
+        if (err.status === 400) {
+          console.log('uno de los campos se rellenó de forma incorrecta');
+        }
+      });
+  };
+
+  const handleLogout = () => {
+    removeToken();
+    mainApi.clearToken();
+    setIsLoggedIn(false);
+    setCurrentUser({});
+    setUserData({ name: '' });
+    setSavedCards([]);
+    handleClosePopup();
+    navigate('/');
   };
 
   const handleLogin = ({ email, password }) => {
@@ -97,8 +162,7 @@ function App() {
           mainApi.setToken(data.token);
           setUserData({ email }); // guardar los datos de usuario en el estado
           setIsLoggedIn(true); // inicia la sesión del usuario
-          /*   const redirectPath = '/';
-          navigate(redirectPath); */
+          handleClosePopup(); // cierra el popup de inicio de sesión
         }
       })
       .catch((err) => {
@@ -129,6 +193,13 @@ function App() {
       });
   }, []);
 
+  const cardsWithSavedState = cards.map((card) => ({
+    ...card,
+    isSaved: savedCards.some(
+      (savedCard) => (savedCard.link ?? savedCard.url) === card.url
+    ),
+  }));
+
   return (
     <AppContext.Provider
       value={{
@@ -136,7 +207,7 @@ function App() {
         setIsLoggedIn,
         popup,
         handleClosePopup,
-        cards,
+        cards: cardsWithSavedState,
         savedCards,
         setSavedCards,
         handleOpenPopup,
@@ -150,6 +221,9 @@ function App() {
         handleLogin,
         handleSignup,
         currentUser,
+        handleSaveCard,
+        handleLogout,
+        handleDeleteCard,
       }}
     >
       <div className="page">

@@ -8,6 +8,9 @@ class UsersApi {
   setToken(token) {
     this._header['Authorization'] = 'Bearer ' + token;
   }
+  clearToken() {
+    delete this._header['Authorization'];
+  }
   async getArticles() {
     return fetch(`${this._url}/articles/`, { headers: this._header })
       .then((res) => {
@@ -41,7 +44,12 @@ class UsersApi {
       headers: this._header,
       body: JSON.stringify({
         title: article.title,
-        url: article.url,
+        link: article.url,
+        keyword: article.keyword,
+        date: article.date,
+        text: article.text,
+        source: article.source,
+        image: article.image,
       }),
     })
       .then((res) => {
